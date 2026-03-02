@@ -1,0 +1,59 @@
+{
+  "name": "openclaw-chat",
+  "title": "OpenClaw Chat",
+  "description": "Chat with your OpenClaw AI assistant (Aiden)",
+  "icon": "assets/icon.png",
+  "author": "ebeloded",
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "chat",
+      "title": "Chat with Aiden",
+      "subtitle": "OpenClaw",
+      "description": "Open a chat session with your OpenClaw AI assistant",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "gatewayUrl",
+      "title": "Gateway URL",
+      "description": "OpenClaw gateway base URL",
+      "type": "textfield",
+      "placeholder": "http://localhost:18789",
+      "default": "http://localhost:18789",
+      "required": false
+    },
+    {
+      "name": "authToken",
+      "title": "Auth Token",
+      "description": "Bearer token for the OpenClaw gateway (OPENCLAW_GATEWAY_TOKEN)",
+      "type": "password",
+      "required": true
+    },
+    {
+      "name": "agentId",
+      "title": "Agent ID",
+      "description": "Target agent ID sent as x-openclaw-agent-id header",
+      "type": "textfield",
+      "placeholder": "main",
+      "default": "main",
+      "required": false
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.102.2"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.1.1",
+    "@types/node": "20.17.30",
+    "eslint": "^9.38.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint"
+  }
+}
