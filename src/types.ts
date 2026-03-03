@@ -1,10 +1,9 @@
-export type Role = "user" | "assistant" | "system";
-
-export interface Message {
-  id: string;         // crypto.randomUUID() for keying list items
-  role: Role;
-  content: string;
-  streaming?: boolean; // true while the assistant is still writing
+export interface Exchange {
+  id: string;
+  question: string;
+  response: string;
+  streaming: boolean;
+  error?: string;
 }
 
 export interface Preferences {

@@ -2,7 +2,9 @@
  * Async generator that reads an SSE stream from a fetch Response body
  * and yields text delta strings from chat.completions chunks.
  */
-export async function* streamDeltas(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
+export async function* streamDeltas(
+  body: ReadableStream<Uint8Array>,
+): AsyncGenerator<string> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
