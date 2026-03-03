@@ -1,11 +1,12 @@
 import { LocalStorage } from "@raycast/api";
+import { randomUUID } from "crypto";
 
 const SESSION_KEY = "openclaw_session_id";
 
 export async function getOrCreateSession(): Promise<string> {
   const existing = await LocalStorage.getItem<string>(SESSION_KEY);
   if (existing) return existing;
-  const id = crypto.randomUUID();
+  const id = randomUUID();
   await LocalStorage.setItem(SESSION_KEY, id);
   return id;
 }
