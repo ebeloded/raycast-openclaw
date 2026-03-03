@@ -1,36 +1,43 @@
 import { LocalStorage, getPreferenceValues, showToast, Toast } from "@raycast/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { streamDeltas } from "./sse";
-import { getOrCreateSession, clearSession } from "./session";
 import { Exchange, Preferences } from "./types";
 
-const STORAGE_KEY = "openclaw_exchanges";
-
-export function useChat() {
+export function useChat(sessionId: string, onNameUpdate: (name: string) => void) {
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const abortRef = useRef<AbortController | null>(null);
+  const onNameUpdateRef = useRef(onNameUpdate);
 
   useEffect(() => {
-    LocalStorage.getItem<string>(STORAGE_KEY)
+    onNameUpdateRef.current = onNameUpdate;
+  }, [onNameUpdate]);
+
+  const storageKey = `openclaw_session_${sessionId}`;
+
+  useEffect(() => {
+    setIsLoading(true);
+    LocalStorage.getItem<string>(storageKey)
       .then((stored) => {
         if (stored) {
           const parsed = JSON.parse(stored) as Exchange[];
           setExchanges(parsed.map((ex) => ({ ...ex, streaming: false })));
+        } else {
+          setExchanges([]);
         }
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [storageKey]);
 
   const isStreaming = exchanges.some((ex) => ex.streaming);
   useEffect(() => {
     if (isLoading || isStreaming) return;
     if (exchanges.length > 0) {
-      LocalStorage.setItem(STORAGE_KEY, JSON.stringify(exchanges));
+      LocalStorage.setItem(storageKey, JSON.stringify(exchanges));
     } else {
-      LocalStorage.removeItem(STORAGE_KEY);
+      LocalStorage.removeItem(storageKey);
     }
-  }, [exchanges, isLoading, isStreaming]);
+  }, [exchanges, isLoading, isStreaming, storageKey]);
 
   const sendMessage = useCallback(
     async (text: string, id: string) => {
@@ -45,10 +52,14 @@ export function useChat() {
         ]);
       history.push({ role: "user" as const, content: text });
 
+      // Set name from first message
+      if (exchanges.length === 0) {
+        onNameUpdateRef.current(text.slice(0, 50));
+      }
+
       // Prepend before any await so this batches with setSelectedId in the caller
       setExchanges((prev) => [{ id, question: text, response: "", streaming: true }, ...prev]);
 
-      const sessionKey = await getOrCreateSession();
       const baseUrl = (prefs.gatewayUrl || "http://localhost:18789").replace(/\/$/, "");
       const abortController = new AbortController();
       abortRef.current = abortController;
@@ -65,7 +76,7 @@ export function useChat() {
             model: "gpt-4o",
             messages: history,
             stream: true,
-            user: sessionKey,
+            user: sessionId,
           }),
           signal: abortController.signal,
         });
@@ -108,14 +119,15 @@ export function useChat() {
         abortRef.current = null;
       }
     },
-    [exchanges],
+    [exchanges, sessionId],
   );
 
   const clearConversation = useCallback(async () => {
     abortRef.current?.abort();
     setExchanges([]);
-    await Promise.all([LocalStorage.removeItem(STORAGE_KEY), clearSession()]);
-  }, []);
+    onNameUpdateRef.current("New conversation");
+    await LocalStorage.removeItem(storageKey);
+  }, [storageKey]);
 
   return { exchanges, isLoading, isStreaming, sendMessage, clearConversation };
 }

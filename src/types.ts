@@ -11,3 +11,9 @@ export interface Preferences {
   authToken: string;
   agentId: string;
 }
+
+export interface SessionMeta {
+  id: string;
+  name: string;
+  createdAt: number;
+}
