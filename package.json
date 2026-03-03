@@ -2,7 +2,7 @@
   "name": "openclaw-chat",
   "title": "OpenClaw Chat",
   "description": "Chat with your OpenClaw AI assistant (Aiden)",
-  "icon": "assets/icon.png",
+  "icon": "icon.png",
   "author": "ebeloded",
   "license": "MIT",
   "commands": [
